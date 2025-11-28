@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Filtros{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Filtros de Dados</h1>
+    <a href="{% url 'filtro_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Novo Filtro</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for filtro in filtros %}
+                <tr>
+                    <td>{{ filtro.nome }}</td>
+                    <td>
+                        {% if filtro.tipo_filtro == 'sql' %}
+                        <span class="badge bg-primary">SQL</span>
+                        {% else %}
+                        <span class="badge bg-success">Planilha</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ filtro.descricao|default:"-" }}</td>
+                    <td>
+                        <a href="{% url 'filtro_update' filtro.pk %}" class="btn btn-sm btn-warning" title="Editar"><i
+                                class="bi bi-pencil"></i></a>
+                        <a href="{% url 'filtro_delete' filtro.pk %}" class="btn btn-sm btn-danger" title="Excluir"><i
+                                class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">Nenhum filtro cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

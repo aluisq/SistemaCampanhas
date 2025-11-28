@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ titulo }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'filtro_list' %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Simple script to toggle fields based on type
+    document.addEventListener('DOMContentLoaded', function () {
+        const tipoSelect = document.getElementById('id_tipo_filtro');
+        const sqlFields = ['id_db_host', 'id_db_port', 'id_db_name', 'id_db_user', 'id_db_password', 'id_sql_query'];
+        const fileField = 'id_arquivo';
+
+        function toggleFields() {
+            const isSql = tipoSelect.value === 'sql';
+
+            sqlFields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.closest('.mb-3').style.display = isSql ? 'block' : 'none';
+            });
+
+            const fileEl = document.getElementById(fileField);
+            if (fileEl) fileEl.closest('.mb-3').style.display = isSql ? 'none' : 'block';
+        }
+
+        if (tipoSelect) {
+            tipoSelect.addEventListener('change', toggleFields);
+            toggleFields(); // Initial state
+        }
+    });
+</script>
+{% endblock %}

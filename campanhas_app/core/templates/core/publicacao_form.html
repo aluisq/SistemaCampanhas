@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ titulo }} - {{ campanha.nome }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'campanha_detail' campanha.pk %}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Salvar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tipoSelect = document.getElementById('id_tipo_publicacao');
+        const imagemField = document.getElementById('id_imagem');
+        const linkField = document.getElementById('id_link');
+
+        function toggleFields() {
+            const isEmail = tipoSelect.value === 'email';
+
+            if (imagemField) imagemField.closest('.mb-3').style.display = isEmail ? 'block' : 'none';
+            if (linkField) linkField.closest('.mb-3').style.display = isEmail ? 'block' : 'none';
+        }
+
+        if (tipoSelect) {
+            tipoSelect.addEventListener('change', toggleFields);
+            toggleFields(); // Initial state
+        }
+    });
+</script>
+{% endblock %}

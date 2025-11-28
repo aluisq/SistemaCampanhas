@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Campanhas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Campanhas</h1>
+    <a href="{% url 'campanha_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nova Campanha</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Status</th>
+                    <th>Frequência</th>
+                    <th>Início</th>
+                    <th>Fim</th>
+                    <th>Criado Por</th>
+                    <th>Modificado Por</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for campanha in campanhas %}
+                <tr>
+                    <td>
+                        <a href="{% url 'campanha_detail' campanha.pk %}"
+                            class="text-decoration-none fw-bold text-unimed">{{ campanha.nome }}</a>
+                    </td>
+                    <td>
+                        {% if campanha.status == 'ativa' %}
+                        <span class="badge bg-success">Ativa</span>
+                        {% elif campanha.status == 'pausada' %}
+                        <span class="badge bg-warning">Pausada</span>
+                        {% elif campanha.status == 'pendente' %}
+                        <span class="badge bg-secondary">Pendente</span>
+                        {% else %}
+                        <span class="badge bg-dark">{{ campanha.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ campanha.get_frequencia_display }}</td>
+                    <td>{{ campanha.data_inicio|date:"d/m/Y" }}</td>
+                    <td>{{ campanha.data_fim|date:"d/m/Y"|default:"-" }}</td>
+                    <td>
+                        <small class="d-block text-muted">{{ campanha.created_by.username|default:"Sistema" }}</small>
+                        <small class="text-muted" style="font-size: 0.75rem;">{{ campanha.created_at|date:"d/m/Y H:i"}}</small>
+                    </td>
+                    <td>
+                        <small class="d-block text-muted">{{ campanha.updated_by.username|default:"Sistema" }}</small>
+                        <small class="text-muted" style="font-size: 0.75rem;">{{ campanha.updated_at|date:"d/m/Y H:i"}}</small>
+                    </td>
+                    <td>
+                        <a href="{% url 'campanha_detail' campanha.pk %}" class="btn btn-sm btn-info text-white"
+                            title="Detalhes"><i class="bi bi-eye"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">Nenhuma campanha cadastrada.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

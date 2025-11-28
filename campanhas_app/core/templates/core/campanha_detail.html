@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ campanha.nome }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'campanha_list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</a>
+</div>
+
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">{{ campanha.nome }}</h3>
+                <div class="d-flex gap-2">
+                    {% if campanha.status == 'ativa' %}
+                    <a href="{% url 'campanha_deactivate' campanha.pk %}" class="btn btn-warning">
+                        <i class="bi bi-pause-fill"></i> Pausar Campanha
+                    </a>
+                    {% else %}
+                    <a href="{% url 'campanha_activate' campanha.pk %}" class="btn btn-success">
+                        <i class="bi bi-play-fill"></i> Ativar Campanha
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'campanha_update' campanha.pk %}" class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> Editar
+                    </a>
+                    <a href="{% url 'campanha_delete' campanha.pk %}" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Excluir
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Assunto:</strong> {{ campanha.assunto }}</p>
+                        <p>
+                            <strong>Status:</strong>
+                            {% if campanha.status == 'ativa' %}
+                            <span class="badge bg-success">Ativa</span>
+                            {% elif campanha.status == 'pausada' %}
+                            <span class="badge bg-warning">Pausada</span>
+                            {% elif campanha.status == 'pendente' %}
+                            <span class="badge bg-secondary">Pendente</span>
+                            {% else %}
+                            <span class="badge bg-dark">{{ campanha.get_status_display }}</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Frequência:</strong> {{ campanha.get_frequencia_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Data Início:</strong> {{ campanha.data_inicio|date:"d/m/Y" }}</p>
+                        <p><strong>Data Fim:</strong> {{ campanha.data_fim|date:"d/m/Y"|default:"-" }}</p>
+                        <p><strong>Progresso:</strong> {{ campanha.progresso_formatado }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Publicações</h4>
+                    <a href="{% url 'publicacao_create' campanha.pk %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-lg"></i> Nova
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Canal</th>
+                                    <th>Conteúdo</th>
+                                    <th>Status</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for pub in publicacoes %}
+                                <tr>
+                                    <td>
+                                        {% if pub.tipo_publicacao == 'email' %}
+                                        <i class="bi bi-envelope" title="E-mail"></i>
+                                        {% else %}
+                                        <i class="bi bi-chat-dots" title="SMS"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {{ pub.conteudo|truncatechars:30 }}
+                                        {% if pub.imagem %}
+                                        <i class="bi bi-image text-muted ms-1" title="Com imagem"></i>
+                                        {% endif %}
+                                        {% if pub.link %}
+                                        <i class="bi bi-link-45deg text-muted ms-1" title="Com link"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if pub.status %}
+                                        <span class="badge bg-success">Ativo</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inativo</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'publicacao_toggle' pub.pk %}"
+                                                class="btn {% if pub.status %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                                                title="{% if pub.status %}Desativar{% else %}Ativar{% endif %}">
+                                                <i
+                                                    class="bi {% if pub.status %}bi-toggle-on{% else %}bi-toggle-off{% endif %}"></i>
+                                            </a>
+                                            <a href="{% url 'publicacao_update' campanha.pk pub.pk %}"
+                                                class="btn btn-warning">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <a href="{% url 'publicacao_delete' campanha.pk pub.pk %}"
+                                                class="btn btn-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Nenhuma publicação.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h4 class="mb-0">Histórico</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Status</th>
+                                    <th>Detalhes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in historico %}
+                                <tr>
+                                    <td>{{ log.data_execucao|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if log.status == 'sucesso' %}
+                                        <span class="badge bg-success">Sucesso</span>
+                                        {% elif log.status == 'falha' %}
+                                        <span class="badge bg-danger">Falha</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">{{ log.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ log.detalhes|default:"-"|truncatechars:30 }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center">Nenhum histórico.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
